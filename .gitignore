@@ -1,16 +1,20 @@
-## .NET / C#
-bin/
-obj/
-*.user
-*.suo
-.vs/
-*.DotSettings.user
-publish/
+## Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
 
 ## Secrets
 appsettings.*.json
 !appsettings.json
 secrets.json
+.env
 
 ## OS
 .DS_Store

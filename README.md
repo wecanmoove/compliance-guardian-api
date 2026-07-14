@@ -1,33 +1,32 @@
 # Compliance Guardian API
 
-Lightweight ASP.NET Core 8 REST API for contract and compliance risk analysis.  
+FastAPI REST API for contract and compliance risk analysis.
 Companion to [Compliance Guardian Copilot](https://github.com/aleobois-arch/Compliance-Guardian-Copilot).
 
-## Quick start
+## Quick Start
 
 ```bash
 git clone https://github.com/aleobois-arch/compliance-guardian-api
 cd compliance-guardian-api
-dotnet run --project src/ComplianceGuardian.Api
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+uvicorn compliance_guardian_api.main:app --reload --app-dir src
 ```
 
-Open **http://localhost:5000/swagger** to explore the interactive docs.
-
----
+Open **http://localhost:8000/swagger** to explore the interactive docs.
 
 ## Endpoints
 
 | Method | URL | Description |
 |--------|-----|-------------|
-| `GET`  | `/` | Redirects to Swagger UI |
-| `GET`  | `/health` | Liveness check |
+| `GET` | `/` | Redirects to Swagger UI |
+| `GET` | `/health` | Liveness check |
 | `POST` | `/analyze` | Analyze a contract or compliance question |
-
----
 
 ## POST /analyze
 
-### Request body
+### Request Body
 
 ```json
 {
@@ -41,9 +40,9 @@ Open **http://localhost:5000/swagger** to explore the interactive docs.
 
 `documentText` and/or `question` are required. All other fields are optional.
 
-**Supported policies:** `GDPR`, `SOC 2`, `HIPAA`, `ISO 27001`
+Supported policies: `GDPR`, `SOC 2`, `HIPAA`, `ISO 27001`
 
-### Example response
+### Example Response
 
 ```json
 {
@@ -68,20 +67,25 @@ Open **http://localhost:5000/swagger** to explore the interactive docs.
     }
   ],
   "recommendations": [
-    "Escalate to Legal immediately — critical risk clauses require renegotiation before signature.",
+    "Escalate to Legal immediately; critical risk clauses require renegotiation before signature.",
     "Engage the Data Protection Officer to review GDPR obligations and confirm a DPA is in place."
   ],
   "actionItems": [
     "Route for Legal sign-off (SLA: 5 business days).",
     "Complete GDPR/Privacy impact assessment."
   ],
-  "analyzedAt": "2026-06-28T02:14:00.000Z"
+  "analyzedAt": "2026-06-28T02:14:00.000000Z"
 }
 ```
 
----
+## Run Tests
 
-## Run with Docker
+```bash
+python -m pip install -r requirements-dev.txt
+pytest -q
+```
+
+## Run With Docker
 
 ```bash
 docker build -t compliance-guardian-api .
@@ -90,23 +94,18 @@ docker run -p 8080:8080 compliance-guardian-api
 
 Then open **http://localhost:8080/swagger**.
 
----
-
 ## Architecture
 
-```
+```text
 POST /analyze
-    └── ComplianceService
-            ├── DetectRisks()    — keyword-based clause scanning
-            ├── DetectGaps()     — policy requirements check
-            └── BuildSummary()   — executive summary generation
+    -> ComplianceService
+        -> detect_risks()    keyword-based clause scanning
+        -> detect_gaps()     policy requirements check
+        -> build_summary()   executive summary generation
 ```
 
-The analysis engine uses heuristic keyword matching.  
-Replace `ComplianceService.AnalyzeAsync` with an LLM call (Azure OpenAI, Anthropic, etc.) for production-grade results.
-
----
+The analysis engine uses heuristic keyword matching. Replace `ComplianceService.analyze` with an LLM call such as Azure OpenAI for production-grade results.
 
 ## Related
 
-- [Compliance Guardian Copilot](https://github.com/aleobois-arch/Compliance-Guardian-Copilot) — Microsoft Copilot Studio agent with portal UI
+- [Compliance Guardian Copilot](https://github.com/aleobois-arch/Compliance-Guardian-Copilot)

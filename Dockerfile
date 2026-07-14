@@ -1,20 +1,15 @@
-# Stage 1: Build
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /src
+FROM python:3.12-slim
 
-COPY src/ComplianceGuardian.Api/ComplianceGuardian.Api.csproj ./ComplianceGuardian.Api/
-RUN dotnet restore ./ComplianceGuardian.Api/ComplianceGuardian.Api.csproj
-
-COPY src/ComplianceGuardian.Api/ ./ComplianceGuardian.Api/
-RUN dotnet publish ./ComplianceGuardian.Api/ComplianceGuardian.Api.csproj \
-    -c Release -o /app --no-restore
-
-# Stage 2: Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
-COPY --from=build /app ./
 
-ENV ASPNETCORE_URLS=http://+:8080
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src ./src
+
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "ComplianceGuardian.Api.dll"]
+CMD ["uvicorn", "compliance_guardian_api.main:app", "--host", "0.0.0.0", "--port", "8080", "--app-dir", "src"]

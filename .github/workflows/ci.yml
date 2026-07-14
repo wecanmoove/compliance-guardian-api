@@ -14,19 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          dotnet-version: "8.0.x"
+          python-version: "3.12"
 
-      - name: Restore
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --verbosity normal
+        run: pytest -q
 
   docker:
     name: Docker Build
